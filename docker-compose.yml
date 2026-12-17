@@ -1,0 +1,41 @@
+services:
+  hindsight:
+    image: images.hindsight.ai/hindsight:latest
+    container_name: hindsight-oncall-memory
+    restart: unless-stopped
+    shm_size: 1gb
+    ports: ["8888:8888", "9999:9999"]
+    env_file:
+      - ./backend/.env
+    environment:
+      HINDSIGHT_API_LLM_PROVIDER: groq
+      HINDSIGHT_API_LLM_MODEL: ${HINDSIGHT_GROQ_MODEL:-openai/gpt-oss-120b}
+      HINDSIGHT_API_WORKER_ID: hindsight-oncall-worker
+    volumes:
+      - hindsight-data:/home/hindsight/.pg0
+    profiles: ["memory"]
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    ports: ["9093:9093"]
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    profiles: ["monitoring"]
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports: ["9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus-data:/prometheus
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: [alertmanager]
+    profiles: ["monitoring"]
+
+volumes:
+  hindsight-data:
+  prometheus-data:

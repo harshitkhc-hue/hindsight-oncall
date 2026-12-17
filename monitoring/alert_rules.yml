@@ -1,0 +1,12 @@
+groups:
+  - name: hindsight-oncall-demo
+    rules:
+      - alert: HighPaymentErrorRate
+        expr: demo_payment_error_rate > 0.10
+        for: 10s
+        labels:
+          severity: critical
+          service: payments-api
+        annotations:
+          summary: "Payment API error rate is high"
+          description: "Synthetic payment API error rate exceeded 10 percent."

@@ -1,0 +1,5 @@
+[
+ {"incident_id":"INC-0712","service":"payments-api","severity":"critical","symptoms":"HTTP 503 errors, slow requests, database pool utilization 98%","root_cause":"Database connection leak","failed_actions":["Restart payment API without checking connections"],"successful_actions":["Fix connection lifecycle and verify active connections return to normal"],"architecture":"Python API + PostgreSQL","verified":true},
+ {"incident_id":"INC-0745","service":"payments-api","severity":"warning","symptoms":"Database connection usage increasing after deployment","root_cause":"Connection leak introduced by request handler","failed_actions":["Increase API replicas"],"successful_actions":["Fix connection leak and run load test"],"architecture":"Python API + PostgreSQL","verified":true},
+ {"incident_id":"INC-0790","service":"payments-api","severity":"critical","symptoms":"Database CPU saturation and slow API responses","root_cause":"Database resource saturation","failed_actions":["Increase connection pool size"],"successful_actions":["Reduce unnecessary concurrent connections and optimize query workload"],"architecture":"Python API + PostgreSQL","verified":true}
+]
